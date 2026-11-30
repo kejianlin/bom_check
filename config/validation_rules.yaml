@@ -145,7 +145,7 @@ validation_rules:
     name: parent_code_exists
     description: 父编码必须存在于数据库cpcitem表
     type: existence_check
-    enabled: true
+    enabled: false
     severity: error
     field: parent_code
     check_source: db_cpcitem
@@ -155,7 +155,7 @@ validation_rules:
     name: child_code_exists
     description: 子编码必须存在于数据库cpcitem表，且不能为禁用或停产物料
     type: existence_check
-    enabled: true
+    enabled: false
     severity: error
     field: child_code
     check_source: db_cpcitem

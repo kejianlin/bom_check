@@ -124,6 +124,21 @@ class BOMReader:
         except Exception as e:
             logger.error(f"读取Excel文件失败: {str(e)}")
             raise
+
+    def read_records(self, records: List[Dict[str, Any]]) -> List[BOMItem]:
+        """将表格或接口提交的结构化记录转换为BOM条目。"""
+        if not records:
+            return []
+
+        df = pd.DataFrame(records)
+        df = df.dropna(how='all')
+        df = self._normalize_columns(df)
+
+        missing_columns = self._check_required_columns(df)
+        if missing_columns:
+            raise ValueError(f"缺少必需列: {', '.join(missing_columns)}")
+
+        return self._convert_to_bom_items(df)
     
     def _find_best_sheet(self, file_path: str) -> str:
         """自动查找最合适的BOM数据sheet"""

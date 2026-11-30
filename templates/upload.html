@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BOM资料上传校验平台</title>
+    <title>BOM资料校验管理系统</title>
     <style>
         :root {
             --bg: #0e1722;
@@ -612,42 +612,257 @@
             }
         }
     </style>
+    <style>
+        :root {
+            --erp-navy: #163a5f;
+            --erp-navy-deep: #102d4b;
+            --erp-blue: #2f78c9;
+            --erp-blue-soft: #eaf3fb;
+            --erp-teal: #2d9c9a;
+            --erp-bg: #f3f6fa;
+            --erp-line: #dce5ee;
+            --erp-text: #24384b;
+            --erp-muted: #718396;
+            --erp-success: #2f9b72;
+            --erp-danger: #d85b5b;
+            --erp-warning: #ce8d2d;
+            --shadow-soft: 0 3px 14px rgba(24, 53, 82, 0.08);
+        }
+
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: var(--erp-text); background: var(--erp-bg); overflow-x: hidden; }
+        body::before, body::after { display: none; }
+        .app-shell { min-height: 100vh; display: flex; background: var(--erp-bg); }
+        .sidebar { width: 232px; flex: 0 0 232px; min-height: 100vh; color: #d9e8f6; background: var(--erp-navy-deep); box-shadow: 4px 0 18px rgba(16,45,75,.12); }
+        .brand { height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 22px; border-bottom: 1px solid rgba(255,255,255,.1); }
+        .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; color: #fff; background: var(--erp-blue); font-size: 17px; font-weight: 800; }
+        .brand strong { display: block; color: #fff; font-size: 16px; letter-spacing: .04em; }
+        .brand span { display: block; margin-top: 3px; color: #91abc1; font-size: 11px; }
+        .nav-section { padding: 22px 12px 10px; color: #7893aa; font-size: 11px; letter-spacing: .12em; }
+        .nav-list { display: grid; gap: 4px; padding: 0 10px; }
+        .nav-item { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 12px; color: #b9ccdc; border-radius: 6px; font-size: 13px; text-decoration: none; }
+        .nav-item:hover { color: #fff; background: rgba(255,255,255,.08); }
+        .nav-item.active { color: #fff; background: #245783; box-shadow: inset 3px 0 0 #62b0e8; }
+        .nav-item.disabled { color: #668098; cursor: default; }
+        .nav-icon { width: 18px; text-align: center; color: #8db7d7; font-size: 14px; }
+        .nav-item.active .nav-icon { color: #fff; }
+        .nav-badge { margin-left: auto; padding: 2px 6px; border-radius: 9px; color: #b8d8ed; background: rgba(98,176,232,.16); font-size: 10px; }
+        .sidebar-footer { margin: 30px 20px 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.1); color: #7893aa; font-size: 11px; line-height: 1.7; }
+        .main-shell { min-width: 0; flex: 1; }
+        .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: #fff; border-bottom: 1px solid var(--erp-line); }
+        .topbar-title { color: var(--erp-navy); font-size: 18px; font-weight: 700; }
+        .topbar-meta { display: flex; align-items: center; gap: 18px; color: var(--erp-muted); font-size: 12px; }
+        .system-state { display: inline-flex; align-items: center; gap: 6px; }
+        .state-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--erp-success); }
+        .user-chip { display: inline-flex; align-items: center; gap: 8px; padding-left: 16px; border-left: 1px solid var(--erp-line); }
+        .user-avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--erp-blue); font-size: 12px; font-weight: 700; }
+        .page { max-width: none; margin: 0; padding: 26px 30px 46px; }
+        .breadcrumb { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; color: var(--erp-muted); font-size: 12px; }
+        .breadcrumb strong { color: var(--erp-text); font-weight: 600; }
+        .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+        .page-heading h1 { color: var(--erp-navy); font-size: 25px; letter-spacing: .01em; }
+        .page-heading p { margin-top: 7px; color: var(--erp-muted); font-size: 13px; }
+        .module-code { padding: 7px 11px; color: #5b7893; border: 1px solid var(--erp-line); background: #fff; border-radius: 4px; font-size: 11px; }
+        .overview-strip { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin-bottom: 20px; }
+        .overview-card { display: flex; align-items: center; gap: 13px; min-height: 82px; padding: 15px 17px; background: #fff; border: 1px solid var(--erp-line); border-radius: 6px; box-shadow: var(--shadow-soft); }
+        .overview-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 6px; color: var(--erp-blue); background: var(--erp-blue-soft); font-size: 11px; font-weight: 800; }
+        .overview-label { color: var(--erp-muted); font-size: 11px; }
+        .overview-value { margin-top: 5px; color: var(--erp-navy); font-size: 17px; font-weight: 700; }
+        .grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(290px,.65fr); gap: 20px; align-items: start; }
+        .panel, .result-panel { padding: 0; overflow: hidden; background: #fff; border: 1px solid var(--erp-line); border-radius: 6px; box-shadow: var(--shadow-soft); }
+        .panel-title { min-height: 66px; margin: 0; padding: 16px 22px; border-bottom: 1px solid var(--erp-line); }
+        .panel-title h2 { color: var(--erp-navy); font-size: 16px; letter-spacing: 0; }
+        .panel-title h2::before { content: ""; display: inline-block; width: 3px; height: 16px; margin-right: 9px; vertical-align: -2px; background: var(--erp-blue); border-radius: 2px; }
+        .panel-title p { color: var(--erp-muted); font-size: 12px; }
+        .panel > .template-actions, .panel > .upload-shell, .panel > .loading, .panel > .result-panel { margin-left: 22px; margin-right: 22px; }
+        .template-actions { display: flex; gap: 10px; margin-top: 18px; margin-bottom: 16px; }
+        .btn { min-height: 38px; padding: 0 15px; border-radius: 4px; font-size: 13px; font-weight: 600; box-shadow: none; }
+        .btn-primary { color: #fff; background: var(--erp-blue); }
+        .btn-primary:hover { background: #2466ad; }
+        .btn-secondary { color: #31546f; background: #fff; border: 1px solid #b9ccdc; }
+        .btn-secondary:hover { color: var(--erp-blue); border-color: var(--erp-blue); background: #f8fbfe; }
+        .btn-validate { min-height: 44px; margin-top: 14px; color: #fff; background: var(--erp-teal); }
+        .btn-validate:hover { background: #258783; }
+        .btn-validate:disabled { color: #9aaabd; background: #e3e9ef; }
+        .upload-shell { padding: 0 0 22px; background: transparent; }
+        .upload-area { padding: 38px 24px; border: 1px dashed #a9c1d6; border-radius: 5px; background: #f8fbfe; }
+        .upload-area::before { display: none; }
+        .upload-area:hover, .upload-area.dragover { border-color: var(--erp-blue); background: #f0f7fd; }
+        .upload-icon { width: 52px; height: 52px; margin-bottom: 13px; border-radius: 7px; color: var(--erp-blue); background: var(--erp-blue-soft); border: none; font-size: 24px; }
+        .upload-title { color: var(--erp-navy); font-size: 18px; margin-bottom: 8px; }
+        .upload-text { color: #536b80; font-size: 13px; margin-bottom: 7px; }
+        .upload-hint { color: var(--erp-muted); font-size: 12px; }
+        .upload-specs { display: none; }
+        .file-info { padding: 12px 14px; border-radius: 4px; background: #f0f7fd; border: 1px solid #c8ddeb; }
+        .file-name { color: var(--erp-navy); font-size: 13px; }
+        .file-size { color: var(--erp-muted); font-size: 12px; }
+        .checklist { padding: 18px 22px 22px; gap: 9px; }
+        .check-item { padding: 13px 14px; border-radius: 4px; background: #f7f9fb; border: 1px solid #e5ebf1; }
+        .check-item strong { color: var(--erp-navy); margin-bottom: 5px; font-size: 13px; }
+        .check-item span { color: var(--erp-muted); font-size: 12px; line-height: 1.6; }
+        .flow-list { padding: 17px 22px 22px; gap: 0; margin-top: 0; }
+        .flow-item { grid-template-columns: 32px 1fr; gap: 12px; padding: 14px 0; border: none; border-bottom: 1px solid #e8edf2; border-radius: 0; background: transparent; }
+        .flow-item:last-child { border-bottom: 0; }
+        .flow-index { width: 30px; height: 30px; border-radius: 4px; color: var(--erp-blue); background: var(--erp-blue-soft); font-size: 11px; }
+        .flow-item h3 { color: var(--erp-navy); font-size: 13px; margin-bottom: 4px; }
+        .flow-item p { color: var(--erp-muted); font-size: 12px; line-height: 1.65; }
+        .loading { padding: 16px 0 22px; }
+        .spinner { width: 28px; height: 28px; margin-bottom: 10px; border-width: 2px; border-top-color: var(--erp-blue); }
+        .loading div:last-child { color: var(--erp-muted); font-size: 12px; }
+        .panel > .result-panel { margin-top: 0; margin-bottom: 22px; border-color: #cbdbe8; box-shadow: none; }
+        .result-panel { padding: 0; }
+        .result-header { min-height: 68px; margin: 0; padding: 15px 18px; border-bottom: 1px solid var(--erp-line); }
+        .status-icon { width: 36px; height: 36px; border-radius: 5px; font-size: 20px; }
+        .status-icon.success { color: var(--erp-success); background: #eaf7f1; }
+        .status-icon.error { color: var(--erp-danger); background: #fceeee; }
+        .result-status { gap: 11px; }
+        .result-status h3 { color: var(--erp-navy); font-size: 16px; margin: 0; }
+        .result-stats { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0; margin: 0; border-bottom: 1px solid var(--erp-line); }
+        .stat-card { padding: 14px 8px; border: 0; border-right: 1px solid var(--erp-line); border-radius: 0; background: #fff; }
+        .stat-card:last-child { border-right: 0; }
+        .stat-value { color: var(--erp-navy); font-size: 21px; margin-bottom: 4px; }
+        .stat-label { color: var(--erp-muted); font-size: 10px; letter-spacing: .03em; }
+        .download-actions { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 16px 18px 18px; margin: 0; }
+        .error-item { color: var(--erp-danger); border-bottom-color: var(--erp-line); font-size: 13px; }
+        @media (max-width: 1000px) { .sidebar { width: 72px; flex-basis: 72px; } .brand { justify-content: center; padding: 0; } .brand > div:last-child, .nav-section, .nav-item span:not(.nav-icon), .nav-badge, .sidebar-footer { display: none; } .nav-list { padding: 0 10px; } .nav-item { justify-content: center; padding: 0; } .overview-strip { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+        @media (max-width: 760px) { .topbar { padding: 0 16px; } .topbar-meta .system-state { display: none; } .page { padding: 18px 14px 34px; } .page-heading { align-items: flex-start; flex-direction: column; gap: 10px; } .grid { grid-template-columns: 1fr; } }
+        @media (max-width: 520px) { .overview-strip, .result-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } .stat-card { border-bottom: 1px solid var(--erp-line); } .stat-card:nth-child(2n) { border-right: 0; } .template-actions, .download-actions { grid-template-columns: 1fr; display: grid; } }
+
+        .table-entry { margin: 0 22px 20px; border: 1px solid var(--erp-line); border-radius: 5px; background: #fff; }
+        .table-entry-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--erp-line); background: #f8fafc; }
+        .table-entry-title { color: var(--erp-navy); font-size: 13px; font-weight: 700; }
+        .table-entry-hint { margin-top: 4px; color: var(--erp-muted); font-size: 11px; }
+        .table-entry-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .table-action { min-height: 30px; padding: 0 10px; border: 1px solid #b9ccdc; border-radius: 4px; color: #31546f; background: #fff; font-size: 12px; cursor: pointer; }
+        .table-action:hover { color: var(--erp-blue); border-color: var(--erp-blue); }
+        .table-action.primary { color: #fff; border-color: var(--erp-blue); background: var(--erp-blue); }
+        .table-action.primary:hover { background: #2466ad; }
+        .table-scroll { max-height: 350px; overflow: auto; }
+        .bom-table { width: 100%; min-width: 850px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 12px; }
+        .bom-table th { position: sticky; top: 0; z-index: 1; height: 38px; padding: 0 8px; color: #4e687e; background: #edf4f9; border-right: 1px solid #d8e3ec; border-bottom: 1px solid #c9d9e5; font-weight: 700; text-align: left; white-space: nowrap; }
+        .bom-table td { height: 34px; padding: 5px 8px; color: var(--erp-text); background: #fff; border-right: 1px solid #e5ebf0; border-bottom: 1px solid #e5ebf0; outline: none; white-space: pre-wrap; word-break: break-word; }
+        .bom-table td:focus { background: #f0f7fd; box-shadow: inset 0 0 0 1px var(--erp-blue); }
+        .bom-table tr:nth-child(even) td { background: #fbfcfd; }
+        .bom-table tr:nth-child(even) td:focus, .bom-table tr td:focus { background: #f0f7fd; }
+        .bom-table th:nth-child(1), .bom-table td:nth-child(1) { width: 15%; }
+        .bom-table th:nth-child(2), .bom-table td:nth-child(2) { width: 14%; }
+        .bom-table th:nth-child(3), .bom-table td:nth-child(3) { width: 15%; }
+        .bom-table th:nth-child(4), .bom-table td:nth-child(4) { width: 9%; }
+        .bom-table th:nth-child(5), .bom-table td:nth-child(5) { width: 12%; }
+        .bom-table th:nth-child(6), .bom-table td:nth-child(6) { width: 15%; }
+        .bom-table th:nth-child(7), .bom-table td:nth-child(7) { width: 10%; }
+        .bom-table th:nth-child(8), .bom-table td:nth-child(8) { width: 10%; }
+        .bom-table th:nth-child(9), .bom-table td:nth-child(9) { width: 8%; }
+        .bom-table th:nth-child(10), .bom-table td:nth-child(10) { width: 260px; }
+        .table-empty { padding: 25px 12px; color: var(--erp-muted); background: #fff; text-align: center; font-size: 12px; }
+        .table-entry-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; color: var(--erp-muted); border-top: 1px solid var(--erp-line); font-size: 11px; }
+        .table-count { color: var(--erp-blue); font-weight: 700; }
+        .bom-table tr.row-error td { background: #fff8f8; }
+        .bom-table tr.row-warning td { background: #fffdf5; }
+        .bom-table td.cell-error { color: #b93838; background: #ffe4e4 !important; box-shadow: inset 0 0 0 1px #e99a9a; }
+        .bom-table td.cell-warning { color: #9a681b; background: #fff2cf !important; box-shadow: inset 0 0 0 1px #e4c47d; }
+        .validation-cell { color: #8a9aaa !important; background: #f8fafc !important; font-size: 11px; line-height: 1.5; white-space: normal !important; }
+        .validation-cell.success { color: var(--erp-success) !important; background: #f0faf5 !important; }
+        .validation-cell.error { color: #b93838 !important; background: #fff0f0 !important; font-weight: 600; }
+        .validation-cell.warning { color: #9a681b !important; background: #fff8e7 !important; font-weight: 600; }
+        @media (max-width: 760px) { .table-entry-toolbar, .table-entry-footer { align-items: flex-start; flex-direction: column; } .table-entry-actions { width: 100%; } .table-action.primary { flex: 1; } }
+    </style>
 </head>
 <body>
-    <div class="page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">B</div>
+                <div>
+                    <strong>制造协同平台</strong>
+                    <span>Enterprise Management</span>
+                </div>
+            </div>
+            <div class="nav-section">业务导航</div>
+            <nav class="nav-list" aria-label="系统菜单">
+                <a class="nav-item" href="#"><span class="nav-icon">▦</span><span>工作台</span></a>
+                <a class="nav-item active" href="#"><span class="nav-icon">✓</span><span>BOM校验</span><span class="nav-badge">当前</span></a>
+                <a class="nav-item" href="#"><span class="nav-icon">▤</span><span>模板管理</span></a>
+                <a class="nav-item" href="#"><span class="nav-icon">≡</span><span>校验规则</span></a>
+                <a class="nav-item disabled" href="#" aria-disabled="true"><span class="nav-icon">◷</span><span>任务记录</span><span class="nav-badge">即将上线</span></a>
+                <a class="nav-item disabled" href="#" aria-disabled="true"><span class="nav-icon">⚙</span><span>系统设置</span></a>
+            </nav>
+            <div class="sidebar-footer">当前模块：BOM资料校验<br>服务状态：正常运行</div>
+        </aside>
+
+        <div class="main-shell">
+            <header class="topbar">
+                <div class="topbar-title">BOM资料校验管理</div>
+                <div class="topbar-meta">
+                    <span class="system-state"><i class="state-dot"></i>系统运行正常</span>
+                    <span class="user-chip"><i class="user-avatar">管</i>系统用户</span>
+                </div>
+            </header>
+
+            <main class="page">
+                <div class="breadcrumb"><span>业务管理</span><span>/</span><strong>BOM资料校验</strong></div>
+                <div class="page-heading">
+                    <div>
+                        <h1>BOM资料校验</h1>
+                        <p>复制 BOM 数据到固定表格，系统将根据数据库与业务规则完成自动校验。</p>
+                    </div>
+                    <div class="module-code">模块编号：BOM-VALIDATE</div>
+                </div>
+
+                <section class="overview-strip" aria-label="模块概览">
+                    <div class="overview-card"><div class="overview-icon">01</div><div><div class="overview-label">当前业务</div><div class="overview-value">BOM资料校验</div></div></div>
+                    <div class="overview-card"><div class="overview-icon">TB</div><div><div class="overview-label">录入方式</div><div class="overview-value">复制粘贴</div></div></div>
+                    <div class="overview-card"><div class="overview-icon">DB</div><div><div class="overview-label">校验方式</div><div class="overview-value">规则 + 数据库</div></div></div>
+                    <div class="overview-card"><div class="overview-icon">OK</div><div><div class="overview-label">服务状态</div><div class="overview-value">运行正常</div></div></div>
+                </section>
+
         <section class="grid">
             <div class="panel">
                 <div class="panel-title">
                     <div>
-                        <h2>资料上传</h2>
+                        <h2>BOM资料录入与校验</h2>
                     </div>
                 </div>
 
-                <div class="template-actions">
-                    <a href="/api/template/empty" class="btn btn-primary" download>下载空白模板</a>
-                    <a href="/api/template/sample" class="btn btn-secondary" download>下载示例模板</a>
-                </div>
-
-                <div class="upload-shell">
-                    <div class="upload-area" id="uploadArea">
-                        <div class="upload-icon">⬆</div>
-                        <div class="upload-title">投递 BOM 文件</div>
-                        <div class="upload-text">点击选择或拖拽文件到此处，进入自动校验流程</div>
-                        <div class="upload-hint">支持 Excel 文件：`.xlsx` / `.xls`，建议使用统一申请模板导出</div>
-                        <input type="file" id="fileInput" accept=".xlsx,.xls">
+                <div class="table-entry">
+                    <div class="table-entry-toolbar">
+                        <div>
+                            <div class="table-entry-title">直接粘贴 BOM 数据</div>
+                            <div class="table-entry-hint">从 Excel 复制数据后，点击第一行单元格并粘贴；标题列固定不可编辑。</div>
+                        </div>
+                        <div class="table-entry-actions">
+                            <button type="button" class="table-action" id="clearTableBtn">清空表格</button>
+                            <button type="button" class="table-action primary" id="validateTableBtn" disabled>校验表格数据</button>
+                        </div>
                     </div>
-
-                    <div class="file-info" id="fileInfo">
-                        <div class="file-name" id="fileName"></div>
-                        <div class="file-size" id="fileSize"></div>
+                    <div class="table-scroll">
+                        <table class="bom-table" id="bomTable">
+                            <thead>
+                                <tr>
+                                    <th>父编码</th>
+                                    <th>bomviewaltsuid</th>
+                                    <th>子编码</th>
+                                    <th>用量</th>
+                                    <th>位置号</th>
+                                    <th>备注</th>
+                                    <th>单别</th>
+                                    <th>工单类别</th>
+                                    <th>单位</th>
+                                    <th>校验结果</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bomTableBody"></tbody>
+                        </table>
+                        <div class="table-empty" id="tableEmpty">将 Excel 中的数据复制后，粘贴到表格第一行即可</div>
                     </div>
-
-                    <button class="btn btn-validate" id="validateBtn" disabled>启动校验任务</button>
+                    <div class="table-entry-footer">
+                        <span>支持 Excel 多行多列粘贴，系统会自动按制表符和换行拆分。</span>
+                        <span>当前数据：<b class="table-count" id="tableRowCount">0</b> 行</span>
+                    </div>
                 </div>
 
                 <div class="loading" id="loading">
                     <div class="spinner"></div>
-                    <div>正在对上传 BOM 进行结构与业务规则校验，请稍候...</div>
+                    <div>正在对当前 BOM 数据进行结构与业务规则校验，请稍候...</div>
                 </div>
 
                 <div class="result-panel" id="resultSection">
@@ -701,15 +916,15 @@
                     <div class="flow-item">
                         <div class="flow-index">01</div>
                         <div>
-                            <h3>下载模板</h3>
-                            <p>使用统一模板整理 BOM，降低上传格式不一致带来的校验噪声。</p>
+                            <h3>复制数据</h3>
+                            <p>从 Excel 复制 BOM 数据，粘贴到固定表头下，系统会保留原始数据进行校验。</p>
                         </div>
                     </div>
                     <div class="flow-item">
                         <div class="flow-index">02</div>
                         <div>
-                            <h3>上传资料</h3>
-                            <p>拖拽或选择 Excel 文件，平台自动进入数据库匹配与规则校验流程。</p>
+                            <h3>执行校验</h3>
+                            <p>点击校验按钮后，系统自动执行格式、数据库和业务规则校验。</p>
                         </div>
                     </div>
                     <div class="flow-item">
@@ -721,79 +936,135 @@
                     </div>
                 </div>
             </aside>
-        </section>
+                </section>
+            </main>
+        </div>
     </div>
 
     <script>
-        const uploadArea = document.getElementById('uploadArea');
-        const fileInput = document.getElementById('fileInput');
-        const fileInfo = document.getElementById('fileInfo');
-        const fileName = document.getElementById('fileName');
-        const fileSize = document.getElementById('fileSize');
-        const validateBtn = document.getElementById('validateBtn');
         const loading = document.getElementById('loading');
         const resultSection = document.getElementById('resultSection');
+        const bomTableBody = document.getElementById('bomTableBody');
+        const tableEmpty = document.getElementById('tableEmpty');
+        const tableRowCount = document.getElementById('tableRowCount');
+        const clearTableBtn = document.getElementById('clearTableBtn');
+        const validateTableBtn = document.getElementById('validateTableBtn');
 
-        let selectedFile = null;
+        const tableFields = [
+            'parent_code', 'bomviewaltsuid', 'child_code', 'quantity',
+            'position_number', 'remark', 'order_type', 'work_order_category', 'unit'
+        ];
 
-        uploadArea.addEventListener('click', () => fileInput.click());
+        function createTableRow(values = []) {
+            const row = document.createElement('tr');
+            tableFields.forEach((field, index) => {
+                const cell = document.createElement('td');
+                cell.contentEditable = 'true';
+                cell.dataset.field = field;
+                cell.textContent = values[index] ?? '';
+                row.appendChild(cell);
+            });
+            const validationCell = document.createElement('td');
+            validationCell.className = 'validation-cell';
+            validationCell.dataset.role = 'validation';
+            validationCell.textContent = '待校验';
+            row.appendChild(validationCell);
+            return row;
+        }
 
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadArea.classList.add('dragover');
+        function renderTableRows(rows = []) {
+            bomTableBody.innerHTML = '';
+            const displayRows = rows.length > 0 ? rows : [Array(tableFields.length).fill('')];
+            displayRows.forEach(row => bomTableBody.appendChild(createTableRow(row)));
+            tableEmpty.style.display = 'none';
+            updateTableState();
+        }
+
+        function getTableRows() {
+            return Array.from(bomTableBody.querySelectorAll('tr')).map(row =>
+                Array.from(row.cells).slice(0, tableFields.length).map(cell => cell.textContent)
+            ).filter(row => row.some(value => value.trim() !== ''));
+        }
+
+        function clearTableValidationState() {
+            bomTableBody.querySelectorAll('tr').forEach(row => {
+                row.classList.remove('row-error', 'row-warning');
+                row.querySelectorAll('td').forEach(cell => cell.classList.remove('cell-error', 'cell-warning'));
+                const validationCell = row.querySelector('[data-role="validation"]');
+                if (validationCell) {
+                    validationCell.className = 'validation-cell';
+                    validationCell.textContent = '待校验';
+                }
+            });
+        }
+
+        function updateTableState() {
+            const rows = getTableRows();
+            tableRowCount.textContent = rows.length;
+            validateTableBtn.disabled = rows.length === 0;
+        }
+
+        function parseClipboardRows(text) {
+            const lines = text.replace(/\r\n?/g, '\n').split('\n').filter(line => line.trim() !== '');
+            if (!lines.length) return [];
+
+            let rows = lines.map(line => line.split('\t'));
+            const firstRow = rows[0].map(value => value.trim().toLowerCase());
+            const isHeader = firstRow[0] === '父编码' || firstRow[0] === 'parent_code';
+            if (isHeader) rows = rows.slice(1);
+
+            return rows.map(row => {
+                const normalized = row.slice(0, tableFields.length);
+                while (normalized.length < tableFields.length) normalized.push('');
+                return normalized;
+            });
+        }
+
+        bomTableBody.addEventListener('paste', (event) => {
+            const text = event.clipboardData?.getData('text/plain') || '';
+            if (!text.includes('\t') && !text.includes('\n')) return;
+
+            event.preventDefault();
+            const rows = parseClipboardRows(text);
+            if (rows.length) renderTableRows(rows);
         });
 
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('dragover');
+        bomTableBody.addEventListener('input', () => {
+            clearTableValidationState();
+            updateTableState();
         });
 
-        uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('dragover');
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                handleFile(files[0]);
-            }
+        clearTableBtn.addEventListener('click', () => {
+            renderTableRows([]);
+            bomTableBody.querySelector('td')?.focus();
         });
 
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                handleFile(e.target.files[0]);
-            }
-        });
-
-        function handleFile(file) {
-            if (!file.name.match(/\.(xlsx|xls)$/i)) {
-                alert('请上传 .xlsx 或 .xls 格式的文件');
+        validateTableBtn.addEventListener('click', async () => {
+            const rows = getTableRows();
+            if (!rows.length) {
+                alert('请先在固定表头下粘贴 BOM 数据');
                 return;
             }
 
-            selectedFile = file;
-            fileName.textContent = `文件名：${file.name}`;
-            fileSize.textContent = `文件大小：${(file.size / 1024).toFixed(2)} KB`;
-            fileInfo.classList.add('show');
-            validateBtn.disabled = false;
-        }
-
-        validateBtn.addEventListener('click', async () => {
-            if (!selectedFile) return;
-
-            const formData = new FormData();
-            formData.append('bom_file', selectedFile);
-            formData.append('format', 'html');
+            const records = rows.map(row => Object.fromEntries(
+                tableFields.map((field, index) => [field, row[index]])
+            ));
 
             loading.classList.add('show');
             resultSection.classList.remove('show');
-            validateBtn.disabled = true;
+            validateTableBtn.disabled = true;
 
             try {
-                const response = await fetch('/api/validate', {
+                const response = await fetch('/api/validate-table', {
                     method: 'POST',
-                    body: formData
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        file_name: 'BOM表格录入.xlsx',
+                        rows: records
+                    })
                 });
 
                 const result = await response.json();
-
                 if (response.ok) {
                     displayResult(result);
                 } else {
@@ -803,9 +1074,11 @@
                 alert(`请求失败: ${error.message}`);
             } finally {
                 loading.classList.remove('show');
-                validateBtn.disabled = false;
+                updateTableState();
             }
         });
+
+        renderTableRows([]);
 
         function displayResult(result) {
             const statusIcon = document.getElementById('statusIcon');
@@ -833,8 +1106,58 @@
             if (result.report_urls.excel) {
                 document.getElementById('downloadExcel').href = result.report_urls.excel;
             }
+
+            displayTableValidationIssues(result);
             
             resultSection.classList.add('show');
+        }
+
+        function displayTableValidationIssues(result) {
+            clearTableValidationState();
+
+            const tableRows = Array.from(bomTableBody.querySelectorAll('tr'));
+            const fieldIndex = Object.fromEntries(tableFields.map((field, index) => [field, index]));
+            const rowIssues = {};
+
+            [...(result.errors || []), ...(result.warnings || [])].forEach(issue => {
+                const rowNumber = Number(issue.row_number);
+                if (!rowIssues[rowNumber]) rowIssues[rowNumber] = { errors: [], warnings: [] };
+                if (issue.severity === 'warning') rowIssues[rowNumber].warnings.push(issue);
+                else rowIssues[rowNumber].errors.push(issue);
+            });
+
+            tableRows.forEach(row => {
+                const validationCell = row.querySelector('[data-role="validation"]');
+                if (validationCell) {
+                    validationCell.className = 'validation-cell success';
+                    validationCell.textContent = '校验通过';
+                }
+            });
+
+            Object.entries(rowIssues).forEach(([rowNumber, issues]) => {
+                const row = tableRows[Number(rowNumber) - 2];
+                if (!row) return;
+
+                const allIssues = [...issues.errors, ...issues.warnings];
+                const reasonText = allIssues
+                    .map(issue => issue.message)
+                    .filter((message, index, messages) => messages.indexOf(message) === index)
+                    .join('；');
+
+                row.classList.add(issues.errors.length ? 'row-error' : 'row-warning');
+                allIssues.forEach(issue => {
+                    const index = fieldIndex[issue.field];
+                    if (index !== undefined && row.cells[index]) {
+                        row.cells[index].classList.add(issue.severity === 'warning' ? 'cell-warning' : 'cell-error');
+                    }
+                });
+
+                const validationCell = row.querySelector('[data-role="validation"]');
+                if (validationCell) {
+                    validationCell.className = `validation-cell ${issues.errors.length ? 'error' : 'warning'}`;
+                    validationCell.textContent = reasonText || '请检查当前行';
+                }
+            });
         }
     </script>
 </body>

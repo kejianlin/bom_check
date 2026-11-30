@@ -9,12 +9,15 @@ from flask import Flask, request, jsonify, send_file, render_template, send_from
 from flask_cors import CORS
 from pathlib import Path
 from datetime import datetime
+from dataclasses import asdict
 from werkzeug.utils import secure_filename
 import uuid
 
 from validator.validation_engine import ValidationEngine
+from report.html_generator import HTMLReportGenerator
 from report.html_markup_generator import HTMLMarkupGenerator
-from report.excel_markup_generator import ExcelMarkupGenerator
+from report.excel_generator import ExcelReportGenerator
+from report.excel_markup_generator import ExcelMarkupGenerator, ExcelErrorReportGenerator
 from scripts.generate_bom_template import create_bom_template
 from utils.logger import get_default_logger
 from validator.excel_runtime import get_excel_reader_mode, supports_markup_report
@@ -42,6 +45,46 @@ validation_engine = ValidationEngine(config_path='config/validation_rules.yaml')
 def allowed_file(filename):
     """检查文件扩展名"""
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def _serialize_validation_errors(errors):
+    """将校验错误转换为前端可消费的JSON结构。"""
+    return [asdict(error) for error in errors]
+
+
+def _build_table_validation_response(result, report_id, filename):
+    """为粘贴表格数据生成统一的校验报告响应。"""
+    report_paths = {}
+
+    html_path = REPORT_FOLDER / f"{report_id}.html"
+    HTMLReportGenerator().generate(result, str(html_path))
+    report_paths['html'] = f"/api/report/{report_id}.html"
+
+    excel_path = REPORT_FOLDER / f"{report_id}.xlsx"
+    ExcelReportGenerator().generate(result, str(excel_path))
+    report_paths['excel_summary'] = f"/api/report/{report_id}.xlsx"
+    report_paths['excel'] = report_paths['excel_summary']
+
+    error_report_path = REPORT_FOLDER / f"{report_id}_errors.xlsx"
+    ExcelErrorReportGenerator().generate(result, str(error_report_path))
+    report_paths['error_detail'] = f"/api/report/{report_id}_errors.xlsx"
+
+    return {
+        'report_id': report_id,
+        'file_name': filename,
+        'validation_time': result.validation_time.isoformat(),
+        'is_valid': result.is_valid,
+        'total_rows': result.total_rows,
+        'valid_rows': result.valid_rows,
+        'error_count': result.error_count,
+        'warning_count': result.warning_count,
+        'pass_rate': round(result.pass_rate, 2),
+        'report_urls': report_paths,
+        'error_summary': result.get_error_summary(),
+        'warning_summary': result.get_warning_summary(),
+        'errors': _serialize_validation_errors(result.errors),
+        'warnings': _serialize_validation_errors(result.warnings)
+    }
 
 
 @app.route('/')
@@ -276,6 +319,35 @@ def validate_bom():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/api/validate-table', methods=['POST'])
+def validate_table_data():
+    """校验页面粘贴的BOM表格数据。"""
+    try:
+        payload = request.get_json(silent=True) or {}
+        records = payload.get('rows')
+        if not isinstance(records, list) or not records:
+            return jsonify({'error': '请先在固定表头下粘贴BOM数据'}), 400
+
+        items = validation_engine.bom_reader.read_records(records)
+        if not items:
+            return jsonify({'error': '表格中没有可校验的BOM数据'}), 400
+
+        result = validation_engine.validate_bom_items(items)
+        report_id = str(uuid.uuid4())
+        filename = payload.get('file_name') or 'BOM表格录入.xlsx'
+        response = _build_table_validation_response(result, report_id, filename)
+
+        logger.info(f"表格数据校验完成: 总行数={result.total_rows}, 错误数={result.error_count}")
+        return jsonify(response), 200
+
+    except ValueError as e:
+        logger.warning(f"表格数据校验请求被拒绝: {str(e)}")
+        return jsonify({'error': str(e)}), 400
+    except Exception as e:
+        logger.error(f"表格数据校验失败: {str(e)}", exc_info=True)
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/api/report/<filename>', methods=['GET'])
 def get_report(filename):
     """
@@ -397,6 +469,7 @@ if __name__ == '__main__':
     logger.info(f"环境变量文件: {dotenv_path}")
     logger.info("API文档:")
     logger.info("  POST /api/validate - 校验BOM文件")
+    logger.info("  POST /api/validate-table - 校验页面粘贴的BOM表格")
     logger.info("  GET  /api/report/<filename> - 下载报告")
     logger.info("  GET  /api/template/empty - 下载空白模板")
     logger.info("  GET  /api/template/sample - 下载示例模板")
