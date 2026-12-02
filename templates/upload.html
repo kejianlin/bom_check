@@ -667,7 +667,7 @@
         .overview-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 6px; color: var(--erp-blue); background: var(--erp-blue-soft); font-size: 11px; font-weight: 800; }
         .overview-label { color: var(--erp-muted); font-size: 11px; }
         .overview-value { margin-top: 5px; color: var(--erp-navy); font-size: 17px; font-weight: 700; }
-        .grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(290px,.65fr); gap: 20px; align-items: start; }
+        .grid { display: block; }
         .panel, .result-panel { padding: 0; overflow: hidden; background: #fff; border: 1px solid var(--erp-line); border-radius: 6px; box-shadow: var(--shadow-soft); }
         .panel-title { min-height: 66px; margin: 0; padding: 16px 22px; border-bottom: 1px solid var(--erp-line); }
         .panel-title h2 { color: var(--erp-navy); font-size: 16px; letter-spacing: 0; }
@@ -737,22 +737,17 @@
         .table-action.primary { color: #fff; border-color: var(--erp-blue); background: var(--erp-blue); }
         .table-action.primary:hover { background: #2466ad; }
         .table-scroll { max-height: 350px; overflow: auto; }
-        .bom-table { width: 100%; min-width: 850px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 12px; }
+        .bom-table { width: max-content; min-width: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 12px; }
         .bom-table th { position: sticky; top: 0; z-index: 1; height: 38px; padding: 0 8px; color: #4e687e; background: #edf4f9; border-right: 1px solid #d8e3ec; border-bottom: 1px solid #c9d9e5; font-weight: 700; text-align: left; white-space: nowrap; }
         .bom-table td { height: 34px; padding: 5px 8px; color: var(--erp-text); background: #fff; border-right: 1px solid #e5ebf0; border-bottom: 1px solid #e5ebf0; outline: none; white-space: pre-wrap; word-break: break-word; }
         .bom-table td:focus { background: #f0f7fd; box-shadow: inset 0 0 0 1px var(--erp-blue); }
         .bom-table tr:nth-child(even) td { background: #fbfcfd; }
         .bom-table tr:nth-child(even) td:focus, .bom-table tr td:focus { background: #f0f7fd; }
-        .bom-table th:nth-child(1), .bom-table td:nth-child(1) { width: 15%; }
-        .bom-table th:nth-child(2), .bom-table td:nth-child(2) { width: 14%; }
-        .bom-table th:nth-child(3), .bom-table td:nth-child(3) { width: 15%; }
-        .bom-table th:nth-child(4), .bom-table td:nth-child(4) { width: 9%; }
-        .bom-table th:nth-child(5), .bom-table td:nth-child(5) { width: 12%; }
-        .bom-table th:nth-child(6), .bom-table td:nth-child(6) { width: 15%; }
-        .bom-table th:nth-child(7), .bom-table td:nth-child(7) { width: 10%; }
-        .bom-table th:nth-child(8), .bom-table td:nth-child(8) { width: 10%; }
-        .bom-table th:nth-child(9), .bom-table td:nth-child(9) { width: 8%; }
-        .bom-table th:nth-child(10), .bom-table td:nth-child(10) { width: 260px; }
+        .bom-table th, .bom-table td { width: auto !important; }
+        .bom-table th { position: sticky; }
+        .column-resizer { position: absolute; top: 0; right: -3px; z-index: 2; width: 7px; height: 100%; cursor: col-resize; }
+        .column-resizer:hover, body.is-resizing .column-resizer.active { background: rgba(47,120,201,.22); }
+        body.is-resizing { cursor: col-resize; user-select: none; }
         .table-empty { padding: 25px 12px; color: var(--erp-muted); background: #fff; text-align: center; font-size: 12px; }
         .table-entry-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; color: var(--erp-muted); border-top: 1px solid var(--erp-line); font-size: 11px; }
         .table-count { color: var(--erp-blue); font-weight: 700; }
@@ -760,7 +755,7 @@
         .bom-table tr.row-warning td { background: #fffdf5; }
         .bom-table td.cell-error { color: #b93838; background: #ffe4e4 !important; box-shadow: inset 0 0 0 1px #e99a9a; }
         .bom-table td.cell-warning { color: #9a681b; background: #fff2cf !important; box-shadow: inset 0 0 0 1px #e4c47d; }
-        .validation-cell { color: #8a9aaa !important; background: #f8fafc !important; font-size: 11px; line-height: 1.5; white-space: normal !important; }
+        .validation-cell { color: #8a9aaa !important; background: #f8fafc !important; font-size: 11px; line-height: 1.6; white-space: pre-line !important; }
         .validation-cell.success { color: var(--erp-success) !important; background: #f0faf5 !important; }
         .validation-cell.error { color: #b93838 !important; background: #fff0f0 !important; font-weight: 600; }
         .validation-cell.warning { color: #9a681b !important; background: #fff8e7 !important; font-weight: 600; }
@@ -808,13 +803,6 @@
                     <div class="module-code">模块编号：BOM-VALIDATE</div>
                 </div>
 
-                <section class="overview-strip" aria-label="模块概览">
-                    <div class="overview-card"><div class="overview-icon">01</div><div><div class="overview-label">当前业务</div><div class="overview-value">BOM资料校验</div></div></div>
-                    <div class="overview-card"><div class="overview-icon">TB</div><div><div class="overview-label">录入方式</div><div class="overview-value">复制粘贴</div></div></div>
-                    <div class="overview-card"><div class="overview-icon">DB</div><div><div class="overview-label">校验方式</div><div class="overview-value">规则 + 数据库</div></div></div>
-                    <div class="overview-card"><div class="overview-icon">OK</div><div><div class="overview-label">服务状态</div><div class="overview-value">运行正常</div></div></div>
-                </section>
-
         <section class="grid">
             <div class="panel">
                 <div class="panel-title">
@@ -826,8 +814,6 @@
                 <div class="table-entry">
                     <div class="table-entry-toolbar">
                         <div>
-                            <div class="table-entry-title">直接粘贴 BOM 数据</div>
-                            <div class="table-entry-hint">从 Excel 复制数据后，点击第一行单元格并粘贴；标题列固定不可编辑。</div>
                         </div>
                         <div class="table-entry-actions">
                             <button type="button" class="table-action" id="clearTableBtn">清空表格</button>
@@ -836,6 +822,9 @@
                     </div>
                     <div class="table-scroll">
                         <table class="bom-table" id="bomTable">
+                            <colgroup id="bomTableCols">
+                                <col><col><col><col><col><col><col><col><col><col>
+                            </colgroup>
                             <thead>
                                 <tr>
                                     <th>父编码</th>
@@ -855,7 +844,7 @@
                         <div class="table-empty" id="tableEmpty">将 Excel 中的数据复制后，粘贴到表格第一行即可</div>
                     </div>
                     <div class="table-entry-footer">
-                        <span>支持 Excel 多行多列粘贴，系统会自动按制表符和换行拆分。</span>
+                        <span></span>
                         <span>当前数据：<b class="table-count" id="tableRowCount">0</b> 行</span>
                     </div>
                 </div>
@@ -905,37 +894,6 @@
                 </div>
             </div>
 
-            <aside class="panel">
-                <div class="panel-title">
-                    <div>
-                        <h2>使用说明</h2>
-                    </div>
-                </div>
-
-                <div class="flow-list">
-                    <div class="flow-item">
-                        <div class="flow-index">01</div>
-                        <div>
-                            <h3>复制数据</h3>
-                            <p>从 Excel 复制 BOM 数据，粘贴到固定表头下，系统会保留原始数据进行校验。</p>
-                        </div>
-                    </div>
-                    <div class="flow-item">
-                        <div class="flow-index">02</div>
-                        <div>
-                            <h3>执行校验</h3>
-                            <p>点击校验按钮后，系统自动执行格式、数据库和业务规则校验。</p>
-                        </div>
-                    </div>
-                    <div class="flow-item">
-                        <div class="flow-index">03</div>
-                        <div>
-                            <h3>获取报告</h3>
-                            <p>在线查看 HTML 标注报告，或下载 Excel 标注报告，快速定位具体单元格异常。</p>
-                        </div>
-                    </div>
-                </div>
-            </aside>
                 </section>
             </main>
         </div>
@@ -944,6 +902,9 @@
     <script>
         const loading = document.getElementById('loading');
         const resultSection = document.getElementById('resultSection');
+        const bomTable = document.getElementById('bomTable');
+        const bomTableCols = document.getElementById('bomTableCols');
+        const tableScroll = document.querySelector('.table-scroll');
         const bomTableBody = document.getElementById('bomTableBody');
         const tableEmpty = document.getElementById('tableEmpty');
         const tableRowCount = document.getElementById('tableRowCount');
@@ -954,6 +915,53 @@
             'parent_code', 'bomviewaltsuid', 'child_code', 'quantity',
             'position_number', 'remark', 'order_type', 'work_order_category', 'unit'
         ];
+
+        function setupColumnResizers() {
+            const columns = Array.from(bomTableCols.children);
+            const defaultWidths = [110, 110, 110, 40, 350, 60, 110, 60, 40, 280];
+            const availableWidth = tableScroll.clientWidth;
+            const defaultTotal = defaultWidths.reduce((total, width) => total + width, 0);
+            if (availableWidth > defaultTotal) {
+                defaultWidths[defaultWidths.length - 1] += availableWidth - defaultTotal;
+            }
+
+            columns.forEach((column, index) => {
+                column.style.width = `${defaultWidths[index]}px`;
+            });
+            bomTable.style.width = `${defaultWidths.reduce((total, width) => total + width, 0)}px`;
+
+            bomTable.querySelectorAll('thead th').forEach((header, index) => {
+                const resizer = document.createElement('span');
+                resizer.className = 'column-resizer';
+                resizer.title = '拖动调整列宽';
+                resizer.addEventListener('mousedown', (event) => {
+                    event.preventDefault();
+                    const startX = event.clientX;
+                    const startWidth = header.getBoundingClientRect().width;
+                    const startTableWidth = bomTable.getBoundingClientRect().width;
+                    const activeColumn = columns[index];
+                    resizer.classList.add('active');
+                    document.body.classList.add('is-resizing');
+
+                    const handleMove = (moveEvent) => {
+                        const nextWidth = Math.max(70, startWidth + moveEvent.clientX - startX);
+                        activeColumn.style.width = `${nextWidth}px`;
+                        bomTable.style.width = `${startTableWidth + nextWidth - startWidth}px`;
+                    };
+
+                    const handleUp = () => {
+                        resizer.classList.remove('active');
+                        document.body.classList.remove('is-resizing');
+                        document.removeEventListener('mousemove', handleMove);
+                        document.removeEventListener('mouseup', handleUp);
+                    };
+
+                    document.addEventListener('mousemove', handleMove);
+                    document.addEventListener('mouseup', handleUp);
+                });
+                header.appendChild(resizer);
+            });
+        }
 
         function createTableRow(values = []) {
             const row = document.createElement('tr');
@@ -1078,6 +1086,7 @@
             }
         });
 
+        setupColumnResizers();
         renderTableRows([]);
 
         function displayResult(result) {
@@ -1142,7 +1151,8 @@
                 const reasonText = allIssues
                     .map(issue => issue.message)
                     .filter((message, index, messages) => messages.indexOf(message) === index)
-                    .join('；');
+                    .map((message, index) => `${index + 1}. ${message}`)
+                    .join('\n');
 
                 row.classList.add(issues.errors.length ? 'row-error' : 'row-warning');
                 allIssues.forEach(issue => {

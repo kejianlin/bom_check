@@ -55,7 +55,7 @@ validation_rules:
     name: unit_required
     description: 单位不能为空
     type: required_check
-    enabled: true
+    enabled: false
     severity: error
     field: unit
     
@@ -93,7 +93,7 @@ validation_rules:
     severity: error
     field: parent_code
     pattern: "^[A-Z]{3}-\\d{6}-\\d{2}$"
-    error_message: "父编码格式必须为：3位大写字母-6位数字-2位数字（例如：WIR-000035-00）"
+    error_message: "父编码格式错误"
     
   - id: VR011
     name: child_code_format
@@ -103,7 +103,7 @@ validation_rules:
     severity: error
     field: child_code
     pattern: "^[A-Z]{3}-\\d{6}-\\d{2}$"
-    error_message: "子编码格式必须为：3位大写字母-6位数字-2位数字（例如：WIR-000035-00）"
+    error_message: "子编码格式错误"
     
   - id: VR012
     name: quantity_format

@@ -68,7 +68,7 @@ class RequiredCheckRule(ValidationRule):
             field_label = self._get_field_label()
             return self.create_error(
                 item,
-                f"{field_label}({self.field})不能为空",
+                f"{field_label}不能为空",
                 expected_value="非空值",
                 actual_value=None
             )
@@ -359,7 +359,7 @@ class DbUnitConsistencyCheckRule(ValidationRule):
                 # 数据库中没有单位信息
                 return self.create_error(
                     item,
-                    f"子编码{reference_value}在数据库中的{check_field_label}({check_field})信息为空",
+                    f"子编码{reference_value}在数据库中的{check_field_label}信息为空",
                     expected_value="非空值",
                     actual_value=db_unit
                 )
@@ -375,7 +375,7 @@ class DbUnitConsistencyCheckRule(ValidationRule):
                 
                 return self.create_error(
                     item,
-                    f"子编码{reference_value}({item_name})的{check_field_label}({check_field})不一致",
+                    f"子编码{reference_value}({item_name})的{check_field_label}不一致",
                     expected_value=f"数据库{check_field_label}: {db_str}",
                     actual_value=f"上传文件{check_field_label}: {actual_str}"
                 )
@@ -672,7 +672,7 @@ class UniqueCheckRule(ValidationRule):
             check_field_label = self._get_field_label(check_field)
             return self.create_error(
                 item,
-                f"{check_field_label}({check_field})中存在重复值：{', '.join(map(str, local_duplicates))}",
+                f"{check_field_label}中存在重复值：{', '.join(map(str, local_duplicates))}",
                 expected_value="单元格内值需唯一",
                 actual_value=str(check_value),
                 field=check_field
@@ -695,7 +695,7 @@ class UniqueCheckRule(ValidationRule):
 
             return self.create_error(
                 item,
-                f"在父编码{parent_value}下，{check_field_label}({check_field})重复：{', '.join(first_rows or map(str, duplicate_values))}",
+                f"在父编码{parent_value}下，{check_field_label}重复：{', '.join(first_rows or map(str, duplicate_values))}",
                 expected_value="唯一值",
                 actual_value=', '.join(map(str, duplicate_values)),
                 field=check_field
