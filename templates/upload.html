@@ -980,7 +980,18 @@
             return row;
         }
 
+        let activeValidation = null;
+
+        function invalidateValidation() {
+            activeValidation?.abort();
+            activeValidation = null;
+            loading.classList.remove('show');
+            resultSection.classList.remove('show');
+            resultSection.querySelectorAll('.download-actions a').forEach(link => link.removeAttribute('href'));
+        }
+
         function renderTableRows(rows = []) {
+            invalidateValidation();
             bomTableBody.innerHTML = '';
             const displayRows = rows.length > 0 ? rows : [Array(tableFields.length).fill('')];
             displayRows.forEach(row => bomTableBody.appendChild(createTableRow(row)));
@@ -989,9 +1000,11 @@
         }
 
         function getTableRows() {
-            return Array.from(bomTableBody.querySelectorAll('tr')).map(row =>
-                Array.from(row.cells).slice(0, tableFields.length).map(cell => cell.textContent)
-            ).filter(row => row.some(value => value.trim() !== ''));
+            // 接口行号按提交顺序从 2 开始。过滤空行时保留每条记录对应的表格行。
+            return Array.from(bomTableBody.querySelectorAll('tr')).map(row => ({
+                row,
+                values: Array.from(row.cells).slice(0, tableFields.length).map(cell => cell.textContent)
+            })).filter(({ values }) => values.some(value => value.trim() !== ''));
         }
 
         function clearTableValidationState() {
@@ -1009,7 +1022,7 @@
         function updateTableState() {
             const rows = getTableRows();
             tableRowCount.textContent = rows.length;
-            validateTableBtn.disabled = rows.length === 0;
+            validateTableBtn.disabled = activeValidation !== null || rows.length === 0;
         }
 
         function parseClipboardRows(text) {
@@ -1038,6 +1051,7 @@
         });
 
         bomTableBody.addEventListener('input', () => {
+            invalidateValidation();
             clearTableValidationState();
             updateTableState();
         });
@@ -1054,17 +1068,21 @@
                 return;
             }
 
-            const records = rows.map(row => Object.fromEntries(
-                tableFields.map((field, index) => [field, row[index]])
+            const records = rows.map(({ values }) => Object.fromEntries(
+                tableFields.map((field, index) => [field, values[index]])
             ));
 
+            invalidateValidation();
+            clearTableValidationState();
+            const request = new AbortController();
+            activeValidation = request;
             loading.classList.add('show');
-            resultSection.classList.remove('show');
             validateTableBtn.disabled = true;
 
             try {
                 const response = await fetch('/api/validate-table', {
                     method: 'POST',
+                    signal: request.signal,
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         file_name: 'BOM表格录入.xlsx',
@@ -1073,23 +1091,27 @@
                 });
 
                 const result = await response.json();
+                if (activeValidation !== request) return;
                 if (response.ok) {
-                    displayResult(result);
+                    displayResult(result, rows.map(({ row }) => row));
                 } else {
                     alert(`校验失败: ${result.error}`);
                 }
             } catch (error) {
-                alert(`请求失败: ${error.message}`);
+                if (activeValidation === request) alert(`请求失败: ${error.message}`);
             } finally {
-                loading.classList.remove('show');
-                updateTableState();
+                if (activeValidation === request) {
+                    activeValidation = null;
+                    loading.classList.remove('show');
+                    updateTableState();
+                }
             }
         });
 
         setupColumnResizers();
         renderTableRows([]);
 
-        function displayResult(result) {
+        function displayResult(result, tableRows) {
             const statusIcon = document.getElementById('statusIcon');
             const statusText = document.getElementById('statusText');
 
@@ -1116,15 +1138,12 @@
                 document.getElementById('downloadExcel').href = result.report_urls.excel;
             }
 
-            displayTableValidationIssues(result);
+            displayTableValidationIssues(result, tableRows);
             
             resultSection.classList.add('show');
         }
 
-        function displayTableValidationIssues(result) {
-            clearTableValidationState();
-
-            const tableRows = Array.from(bomTableBody.querySelectorAll('tr'));
+        function displayTableValidationIssues(result, tableRows) {
             const fieldIndex = Object.fromEntries(tableFields.map((field, index) => [field, index]));
             const rowIssues = {};
 

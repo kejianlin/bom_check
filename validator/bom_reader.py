@@ -138,7 +138,9 @@ class BOMReader:
         if missing_columns:
             raise ValueError(f"缺少必需列: {', '.join(missing_columns)}")
 
-        return self._convert_to_bom_items(df)
+        # 粘贴的非空行都需要校验，即使两个编码均缺失，也应交给必填规则处理。
+        df = df.fillna({'parent_code': '', 'child_code': ''})
+        return self._convert_to_bom_items(df, skip_uncoded_rows=False)
     
     def _find_best_sheet(self, file_path: str) -> str:
         """自动查找最合适的BOM数据sheet"""
@@ -280,19 +282,18 @@ class BOMReader:
                 missing.append(col)
         return missing
     
-    def _convert_to_bom_items(self, df: pd.DataFrame) -> List[BOMItem]:
+    def _convert_to_bom_items(self, df: pd.DataFrame, skip_uncoded_rows: bool = True) -> List[BOMItem]:
         """转换为BOM条目对象"""
         items = []
         
         for idx, row in df.iterrows():
             row_num = idx + 2
             
-            # 过滤空行：检查关键字段是否都为空
             parent_code = str(row.get('parent_code', '')).strip()
             child_code = str(row.get('child_code', '')).strip()
-            
-            # 如果父编码和子编码都为空，跳过此行
-            if not parent_code and not child_code:
+
+            # 保留 Excel 文件读取时跳过无编码行的行为。
+            if skip_uncoded_rows and not parent_code and not child_code:
                 logger.debug(f"跳过空行: 第{row_num}行")
                 continue
             
